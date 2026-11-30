@@ -176,6 +176,16 @@ td.num, td .num { font-family: var(--f-mono); }
 .share-ctl .acts { display: flex; gap: 8px; flex-wrap: wrap; }
 
 /* Method */
+.method-d { padding: 0; }
+.method-d > summary { list-style: none; cursor: pointer; padding: 18px 20px; display: flex; justify-content: space-between; align-items: center; gap: 12px; }
+.method-d > summary::-webkit-details-marker { display: none; }
+.method-d > summary::after { content: "+"; font-size: 24px; line-height: 1; color: var(--accent); }
+.method-d[open] > summary::after { content: "−"; }
+.method-d > summary b { display: block; font-size: 18px; font-weight: 700; }
+.method-d > summary small { display: block; color: var(--muted); font-size: 14px; }
+.method-d > summary:hover b { color: var(--accent); }
+.method-d .method { padding: 0 16px 16px; }
+.method-d .m-card { box-shadow: none; }
 .method { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 16px; align-items: start; }
 @media (max-width: 900px) { .method { grid-template-columns: 1fr; } }
 .m-card { padding: 20px; display: grid; gap: 12px; min-width: 0; }
@@ -234,7 +244,7 @@ footer { border-top: 1px solid var(--line); padding-block: 20px 36px; color: var
     <div class="co"><span class="sq" id="co-sq"></span><div><b id="co-name"></b><small id="co-sub"></small></div></div>
     <div class="quote" id="quote" hidden><b class="num" id="q-price"></b><span class="num" id="q-chg"></span><small id="q-sub"></small></div>
     <div class="find"><input id="find" type="search" placeholder="Search ticker or company" autocomplete="off" aria-label="Search companies" aria-controls="find-list"><div class="find-list" id="find-list" role="listbox" hidden></div></div>
-    <nav class="nav" aria-label="Sections"><a href="#kpis">KPIs</a><a href="#valuation">Valuation</a><a href="#method">Method</a><a href="#watchlist">Watchlist</a></nav>
+    <nav class="nav" aria-label="Sections"><a href="#kpis">KPIs</a><a href="#valuation">Valuation</a><a href="#watchlist">Watchlist</a></nav>
     <div class="acct" id="acct" hidden><span id="acct-plan" class="pill wait"></span><button class="btn ghost small" id="acct-btn" type="button"></button></div>
     <div class="price-box">
       <label for="price">Price used in the model<br><span id="price-note"></span> <button class="linkish" id="price-reset" type="button" hidden>use last price</button></label>
@@ -291,7 +301,7 @@ footer { border-top: 1px solid var(--line); padding-block: 20px 36px; color: var
     <div class="sec-head">
       <p class="eyebrow">Valuation</p>
       <h2>Three cases, your assumptions</h2>
-      <p>Five-year forecast from the latest twelve months. The starting numbers are worked out mechanically from the company's own record (the last five years, or fewer if that is all it has filed), so every stock opens with something sensible. Replace them with yours.</p>
+      <p>A five-year forecast from the latest twelve months, or ten years if you choose. The starting numbers are worked out mechanically from the company's own record (the last five years, or fewer if that is all it has filed), so every stock opens with something sensible. Replace them with yours.</p>
     </div>
     <p class="notice card" id="cur-note" hidden></p>
     <div class="card empty" id="val-none" hidden></div>
@@ -307,6 +317,7 @@ footer { border-top: 1px solid var(--line); padding-block: 20px 36px; color: var
           <label for="in-r">Discount rate<span class="cell"><input id="in-r" type="number" step="0.5" min="4" max="25"><span>%</span></span></label>
           <label for="in-tg">Terminal growth<span class="cell"><input id="in-tg" type="number" step="0.25" min="0" max="5"><span>%</span></span></label>
           <label for="in-mos">Margin of safety<span class="cell"><input id="in-mos" type="number" step="5" min="0" max="80"><span>%</span></span></label>
+          <label for="in-years">Forecast horizon<select id="in-years"><option value="5">5 years</option><option value="10">10 years</option></select></label>
           <label for="in-method">Intrinsic value uses<select id="in-method"><option value="avg">Average of EPS and DCF</option><option value="eps">EPS method only</option><option value="dcf">DCF only</option></select></label>
           <button class="btn ghost small" id="reset" type="button">Reset to starting numbers</button>
         </div>
@@ -334,42 +345,7 @@ footer { border-top: 1px solid var(--line); padding-block: 20px 36px; color: var
         </div>
       </div>
     </div>
-    <p class="src">How these numbers are worked out, step by step: <a href="#method">see the method</a>. Research tool, not investment advice.</p>
-  </section>
-
-  <section id="method">
-    <div class="sec-head">
-      <p class="eyebrow">Method</p>
-      <h2>How the values are calculated</h2>
-      <p>Two simple models, run on your assumptions for each case. The numbers below are worked out live from the base case above, so change an assumption and watch them move.</p>
-    </div>
-    <div class="method" id="method-body">
-      <div class="card m-card">
-        <span class="m-tag">Method 1 · Earnings</span>
-        <h3>EPS method: what the shares could be worth in five years, brought back to today</h3>
-        <p>Grow revenue for five years, apply your year-5 net margin to get profit, divide by the share count left after buybacks, and price that profit at your exit P/E. Then discount it back, because money in five years is worth less than money today.</p>
-        <div class="formula">EPS in year 5 = revenue₅ × net margin ÷ shares₅<br>Value today = EPS₅ × exit P/E ÷ (1 + discount rate)⁵</div>
-        <ol class="steps-l" id="m-eps"></ol>
-      </div>
-      <div class="card m-card">
-        <span class="m-tag">Method 2 · Cash</span>
-        <h3>DCF: the cash the business makes, added up in today's money</h3>
-        <p>Estimate free cash flow for each of the next five years from revenue and your FCF margin, then a "terminal value" for every year after that, growing slowly forever. Discount each to today, add the cash the company holds (less its debt), and divide by today's shares.</p>
-        <div class="formula">FCFₜ = revenueₜ × FCF margin, each discounted by (1 + r)ᵗ<br>Terminal value = FCF₅ × (1 + terminal growth) ÷ (r − terminal growth)</div>
-        <ol class="steps-l" id="m-dcf"></ol>
-      </div>
-      <div class="card m-card m-wide">
-        <span class="m-tag">Putting it together</span>
-        <h3>From the two methods to your buy-below price</h3>
-        <ol class="steps-l" id="m-sum"></ol>
-      </div>
-      <div class="card m-card m-wide">
-        <span class="m-tag">What moves the number</span>
-        <h3>Change one assumption, keep the rest: the base value becomes</h3>
-        <div class="tbl"><table class="sens"><thead><tr><th>Assumption</th><th>Lower</th><th>Your base case</th><th>Higher</th></tr></thead><tbody id="m-sens"></tbody></table></div>
-        <p class="src">Small changes to growth, the exit multiple and the discount rate move the value most. That is why the bear and bull cases matter: they show how wide the range really is. Research tool, not investment advice.</p>
-      </div>
-    </div>
+    <p class="src">How these numbers are worked out, step by step: <a href="#method" id="method-link">see the method</a> at the end of the page. Research tool, not investment advice.</p>
   </section>
 
   <section id="watchlist">
@@ -388,6 +364,33 @@ footer { border-top: 1px solid var(--line); padding-block: 20px 36px; color: var
         <p class="src">This tester sends nothing. The live version checks prices on a schedule and emails you once when the line is crossed.</p>
       </div>
     </div>
+  </section>
+  <section id="method">
+    <details class="card method-d" id="method-d">
+      <summary><span><b>How the values are calculated</b><small>The EPS and DCF methods, step by step, with the base case's own numbers</small></span></summary>
+      <div class="method" id="method-body">
+        <div class="card m-card">
+          <span class="m-tag">Method 1 · Earnings</span>
+          <h3 id="m-eps-h"></h3>
+          <p id="m-eps-p"></p>
+          <div class="formula" id="m-eps-f"></div>
+          <ol class="steps-l" id="m-eps"></ol>
+        </div>
+        <div class="card m-card">
+          <span class="m-tag">Method 2 · Cash</span>
+          <h3>DCF: the cash the business makes, added up in today's money</h3>
+          <p id="m-dcf-p"></p>
+          <div class="formula" id="m-dcf-f"></div>
+          <ol class="steps-l" id="m-dcf"></ol>
+        </div>
+        <div class="card m-card m-wide">
+          <span class="m-tag">Putting it together</span>
+          <h3>From the two methods to your buy-below price</h3>
+          <ol class="steps-l" id="m-sum"></ol>
+          <p class="src">The numbers update as you change the assumptions above. Research tool, not investment advice.</p>
+        </div>
+      </div>
+    </details>
   </section>
 </main>
 
@@ -678,7 +681,7 @@ function starter() {
   const nm = avgOk(avgRec(ofRev(raw("netInc")))[0], CO.ni0 / CO.rev0) * 100, fm = CO.hasF ? avgOk(avgRec(ofRev(fcf))[0], CO.fcf0 / CO.rev0) * 100 : nm;
   const bb = clamp(-(growthRec(raw("sharesDil"))[0] ?? 0), 0, 0.05) * 100, pe = clamp(10 + gb, 10, 25);
   const mk = (gg, dm, b2, p) => ({ g: half(gg), m: half(clamp(nm + dm, 1, 60)), f: half(clamp(fm + dm, 1, 60)), b: half(b2), pe: half(p) });
-  return { bear: mk(gb * 0.5, -3, bb * 0.5, pe * 0.75), base: mk(gb, 0, bb, pe), bull: mk(Math.min(20, gb * 1.35 + 1), 2, bb + 0.5, pe * 1.3), r: 11, tg: 2, mos: 50, method: "avg" };
+  return { bear: mk(gb * 0.5, -3, bb * 0.5, pe * 0.75), base: mk(gb, 0, bb, pe), bull: mk(Math.min(20, gb * 1.35 + 1), 2, bb + 0.5, pe * 1.3), r: 11, tg: 2, mos: 50, method: "avg", years: 5 };
 }
 let FX = { asOf: null, usdPer: {} };   // US dollars per one unit of each currency
 /* Foreign filers: restate everything in US dollars per US-listed share.
@@ -722,17 +725,18 @@ let model, price;
 const growthN = (f, n) => { const v = colA(f); return v.length - 1 >= n ? cagr(v, n, 1) : null; };   // growth a year over n fiscal years
 const avgN = (f, n) => { const v = colA(f); return v.length >= n ? mean(v, n) : null; };                   // average over n fiscal years
 const rec3 = (fn, f, sign = 1) => [1, 3, 5].map((n) => { const v = fn(f, n); return `${n}Y  ${ok(v) ? pct(sign * v) : "N/A"}`; }).join("\n");
+const HZ = () => (model && model.years) || 5;   // forecast horizon in years: 5 (default) or 10
 const ROWS = [
-  ["g", "Revenue growth", "a year, for 5 years", "%", 0.5, () => rec3(growthN, raw("revenue"))],
-  ["m", "Net margin", "in year 5", "%", 0.5, () => rec3(avgN, ofRev(raw("netInc")))],
+  ["g", "Revenue growth", () => `a year, for ${HZ()} years`, "%", 0.5, () => rec3(growthN, raw("revenue"))],
+  ["m", "Net margin", () => `in year ${HZ()}`, "%", 0.5, () => rec3(avgN, ofRev(raw("netInc")))],
   ["f", "Free cash flow margin", "each year", "%", 0.5, () => (CO.hasF ? rec3(avgN, ofRev(fcf)) : "N/A: no cash-flow record on file, so this starts at the net margin")],
   ["b", "Share count shrinks", "a year, from buybacks", "%", 0.5, () => rec3(growthN, raw("sharesDil"), -1)],
-  ["pe", "Exit P/E", "multiple in year 5", "×", 0.5, () => (CO.eps0 > 0 ? `${(price / CO.eps0).toFixed(1)}× today on ${usd(CO.eps0)} of EPS` : "N/A: no earnings in the " + CO.basis)],
+  ["pe", "Exit P/E", () => `multiple in year ${HZ()}`, "×", 0.5, () => (CO.eps0 > 0 ? `${(price / CO.eps0).toFixed(1)}× today on ${usd(CO.eps0)} of EPS` : "N/A: no earnings in the " + CO.basis)],
 ];
 function buildAssumptions() {
   const tb = $("assume-body"); tb.replaceChildren();
   ROWS.forEach(([k, name, sub2, unit, step]) => {
-    const tr = H("tr"), td = H("td"); td.append(document.createTextNode(name), H("small", "", sub2)); tr.append(td);
+    const tr = H("tr"), td = H("td"); td.append(document.createTextNode(name), H("small", "", typeof sub2 === "function" ? sub2() : sub2)); tr.append(td);
     CASES.forEach((c) => {
       const cell = H("td"), box = H("span", "cell"), inp = H("input");
       inp.type = "number"; inp.step = step; inp.id = `in-${c}-${k}`; inp.value = model[c][k]; inp.setAttribute("aria-label", `${CASE_NAME[c]} case: ${name}`);
@@ -743,13 +747,15 @@ function buildAssumptions() {
   });
   ["r", "tg", "mos"].forEach((k) => { $("in-" + k).value = model[k]; });
   $("in-method").value = model.method;
+  $("in-years").value = String(HZ());
 }
 ["r", "tg", "mos"].forEach((k) => $("in-" + k).addEventListener("input", (e) => { const v = parseFloat(e.target.value); if (isFinite(v)) { model[k] = v; renderVal(); } }));
 $("in-method").addEventListener("change", (e) => { model.method = e.target.value; renderVal(); });
+$("in-years").addEventListener("change", (e) => { model.years = +e.target.value; buildAssumptions(); renderVal(); });
 $("reset").addEventListener("click", () => { model = models[D.ticker] = starter(); buildAssumptions(); renderVal(); });
 
 function valueCase(s, mdl, px) {
-  const r = mdl.r / 100, tg = Math.min(mdl.tg / 100, r - 0.005), n = CO.years, m0 = CO.ni0 / CO.rev0;
+  const r = mdl.r / 100, tg = Math.min(mdl.tg / 100, r - 0.005), n = mdl.years || 5, m0 = CO.ni0 / CO.rev0;
   let rev = CO.rev0, sh = CO.shares0, pv = 0; const path = [];
   for (let t = 1; t <= n; t++) {
     rev *= 1 + s.g / 100; sh *= 1 - s.b / 100; pv += (rev * s.f / 100) / Math.pow(1 + r, t);
@@ -761,6 +767,8 @@ function valueCase(s, mdl, px) {
   const iv = mdl.method === "eps" ? eps : mdl.method === "dcf" ? dcf : (eps + dcf) / 2;
   return { eps, dcf, iv, eps5, path, ret: exit > 0 && px > 0 ? Math.pow(exit / px, 1 / n) - 1 : null };
 }
+const sup = (n) => String(n).split("").map((d) => "⁰¹²³⁴⁵⁶⁷⁸⁹"[d]).join("");
+const subN = (n) => String(n).split("").map((d) => "₀₁₂₃₄₅₆₇₈₉"[d]).join("");
 const valueAll = (mdl, px) => Object.fromEntries(CASES.map((c) => [c, valueCase(mdl[c], mdl, px)]));
 function trigger(rule, vals, mdl, custom) {
   if (rule === "bear") return vals.bear.iv;
@@ -807,7 +815,7 @@ function drawEps(vals) {
   const W = Math.max(280, svg.parentElement.clientWidth), Ht = 230, L = 44, R = 58, Tp = 14, B = 28;
   svg.setAttribute("viewBox", `0 0 ${W} ${Ht}`); svg.setAttribute("height", Ht);
   const nh = Math.min(8, N(A)), hist = A.label.slice(-nh).map((l, i) => ({ l, v: g(A, "epsDil", N(A) - nh + i) ?? 0 })).concat(CO.ds === A || D.quarterly.q[li] === (D.quarterly.per || 4) ? [] : [{ l: "Now", v: CO.eps0 }]);
-  const n = hist.length + CO.years, maxV = Math.max(0.5, ...hist.map((h) => h.v), ...CASES.flatMap((c) => vals[c].path));
+  const hz = HZ(), n = hist.length + hz, maxV = Math.max(0.5, ...hist.map((h) => h.v), ...CASES.flatMap((c) => vals[c].path));
   const tk = ticks(0, maxV), hi = tk[tk.length - 1], Y = (v) => Tp + (1 - v / hi) * (Ht - Tp - B), slot = (W - L - R) / n, cx = (i) => L + i * slot + slot / 2;
   tk.forEach((v) => { svg.append(S("line", { x1: L, x2: W - R, y1: Y(v), y2: Y(v), stroke: tok("--line") })); svg.append(S("text", { x: L - 6, y: Y(v) + 4, "text-anchor": "end", fill: tok("--muted") }, CUR + v)); });
   const bw = Math.min(30, slot - 2);
@@ -816,7 +824,7 @@ function drawEps(vals) {
     svg.append(S("path", { d: `M${cx(i) - bw / 2},${y + ht}V${y + r}q0,${-r} ${r},${-r}h${bw - 2 * r}q${r},0 ${r},${r}V${y + ht}Z`, fill: tok("--accent") }));
     if (i % 2 === 0 || i === hist.length - 1) svg.append(S("text", { x: cx(i), y: Ht - 8, "text-anchor": "middle", fill: tok("--muted") }, h.l));
   });
-  for (let t = 1; t <= CO.years; t++) if (t === 3 || t === 5) svg.append(S("text", { x: cx(hist.length - 1 + t), y: Ht - 8, "text-anchor": "middle", fill: tok("--muted") }, "Yr " + t));
+  for (let t = 1; t <= hz; t++) if (t === hz || t === (hz === 10 ? 5 : 3)) svg.append(S("text", { x: cx(hist.length - 1 + t), y: Ht - 8, "text-anchor": "middle", fill: tok("--muted") }, "Yr " + t));
   const ends = [];
   CASES.forEach((c) => {
     const pts = [[cx(hist.length - 1), Y(CO.eps0)]].concat(vals[c].path.map((v, t) => [cx(hist.length + t), Y(Math.max(0, v))]));
@@ -850,7 +858,7 @@ function renderVal() {
     const v = vals[c], box = H("div", "out " + c);
     box.append(H("span", "out-h " + c, CASE_NAME[c] + " value"), H("b", "iv", usd(v.iv)));
     const dl = H("dl");
-    [["vs price", signed(v.iv / price - 1, 0)], ["EPS method", usd(v.eps)], ["DCF", usd(v.dcf)], ["Year-5 EPS", usd(v.eps5)], ["Return a year if bought now", signed(v.ret, 1)]].forEach(([k, x]) => dl.append(H("dt", "", k), H("dd", "", x)));
+    [["vs price", signed(v.iv / price - 1, 0)], ["EPS method", usd(v.eps)], ["DCF", usd(v.dcf)], [`Year-${HZ()} EPS`, usd(v.eps5)], ["Return a year if bought now", signed(v.ret, 1)]].forEach(([k, x]) => dl.append(H("dt", "", k), H("dd", "", x)));
     box.append(dl); outs.append(box);
   });
   const rule = $("alert-rule").value, custom = parseFloat($("alert-custom").value);
@@ -1043,25 +1051,31 @@ function renderMail() {
 function stepLi(label, note, value, cls) { const li = H("li", cls || ""); const d = H("div"); d.append(document.createTextNode(label)); if (note) d.append(H("span", "", note)); li.append(d, H("b", "", value)); return li; }
 function renderMethod(vals) {
   if (!$("m-eps")) return;
-  const s = model.base, r = model.r / 100, tg = Math.min(model.tg / 100, r - 0.005), n = CO.years, disc = Math.pow(1 + r, n);
+  const s = model.base, r = model.r / 100, tg = Math.min(model.tg / 100, r - 0.005), n = HZ(), disc = Math.pow(1 + r, n);
+  const word = n === 10 ? "ten" : "five";
+  $("m-eps-h").textContent = `EPS method: what the shares could be worth in ${word} years, brought back to today`;
+  $("m-eps-p").textContent = `Grow revenue for ${word} years, apply your year-${n} net margin to get profit, divide by the share count left after buybacks, and price that profit at your exit P/E. Then discount it back, because money in ${word} years is worth less than money today.`;
+  $("m-eps-f").replaceChildren(document.createTextNode(`EPS in year ${n} = revenue${subN(n)} × net margin ÷ shares${subN(n)}`), H("br"), document.createTextNode(`Value today = EPS${subN(n)} × exit P/E ÷ (1 + discount rate)${sup(n)}`));
+  $("m-dcf-p").textContent = `Estimate free cash flow for each of the next ${word} years from revenue and your FCF margin, then a "terminal value" for every year after that, growing slowly forever. Discount each to today, add the cash the company holds (less its debt), and divide by today's shares.`;
+  $("m-dcf-f").replaceChildren(document.createTextNode("FCFₜ = revenueₜ × FCF margin, each discounted by (1 + r)ᵗ"), H("br"), document.createTextNode(`Terminal value = FCF${subN(n)} × (1 + terminal growth) ÷ (r − terminal growth)`));
   const rev5 = CO.rev0 * Math.pow(1 + s.g / 100, n), sh5 = CO.shares0 * Math.pow(1 - s.b / 100, n), ni5 = rev5 * s.m / 100, v = vals.base;
   const big = (x) => fmt(x, "usd"), shs = (x) => fmt(x, "sh");
   $("m-eps").replaceChildren(
     stepLi("Revenue today", CO.basis, big(CO.rev0)),
-    stepLi(`Revenue in year 5`, `grows ${s.g}% a year`, big(rev5)),
-    stepLi("Net income in year 5", `at a ${s.m}% net margin`, big(ni5)),
-    stepLi("Shares in year 5", `${shs(CO.shares0)} today, ${s.b}% fewer each year`, shs(sh5)),
-    stepLi("EPS in year 5", "net income ÷ shares", usd(v.eps5)),
-    stepLi("Share price in year 5", `EPS × ${s.pe}× exit P/E`, usd(v.eps5 * s.pe)),
-    stepLi("Value today", `÷ ${(disc).toFixed(2)}, which is (1 + ${model.r}%)⁵`, usd(v.eps), "total"),
+    stepLi(`Revenue in year ${n}`, `grows ${s.g}% a year`, big(rev5)),
+    stepLi(`Net income in year ${n}`, `at a ${s.m}% net margin`, big(ni5)),
+    stepLi(`Shares in year ${n}`, `${shs(CO.shares0)} today, ${s.b}% fewer each year`, shs(sh5)),
+    stepLi(`EPS in year ${n}`, "net income ÷ shares", usd(v.eps5)),
+    stepLi(`Share price in year ${n}`, `EPS × ${s.pe}× exit P/E`, usd(v.eps5 * s.pe)),
+    stepLi("Value today", `÷ ${(disc).toFixed(2)}, which is (1 + ${model.r}%)${sup(n)}`, usd(v.eps), "total"),
   );
   let rev = CO.rev0, pv = 0; const flows = [];
   for (let t = 1; t <= n; t++) { rev *= 1 + s.g / 100; const f = rev * s.f / 100, p = f / Math.pow(1 + r, t); pv += p; flows.push(fmt(f, "usd", true)); }
   const f5 = rev * s.f / 100, tv = (f5 * (1 + tg)) / (r - tg), pvtv = tv / disc;
   $("m-dcf").replaceChildren(
-    stepLi("Free cash flow, years 1 to 5", `${s.f}% of each year's revenue: ${flows.join(", ")}`, ""),
-    stepLi("Those five years in today's money", `each discounted at ${model.r}% a year`, big(pv)),
-    stepLi("Terminal value in year 5", `year-5 cash flow growing ${model.tg}% a year forever`, big(tv)),
+    stepLi(`Free cash flow, years 1 to ${n}`, `${s.f}% of each year's revenue: ${flows.join(", ")}`, ""),
+    stepLi(`Those ${word} years in today's money`, `each discounted at ${model.r}% a year`, big(pv)),
+    stepLi(`Terminal value in year ${n}`, `year-${n} cash flow growing ${model.tg}% a year forever`, big(tv)),
     stepLi("Terminal value in today's money", `÷ ${disc.toFixed(2)}`, big(pvtv)),
     stepLi(CO.netCash >= 0 ? "Plus net cash" : "Less net debt", "cash and investments less debt, latest balance sheet", big(Math.abs(CO.netCash))),
     stepLi("Value of the whole company", "the lines above added up", big(pv + pvtv + CO.netCash)),
@@ -1076,22 +1090,6 @@ function renderMethod(vals) {
     stepLi("Bear and bull values", "the same two methods, run on those cases' assumptions", `${usd(vals.bear.iv)} · ${usd(vals.bull.iv)}`),
     stepLi("Buy below", `base value less your ${model.mos}% margin of safety, the cushion for being wrong`, usd(buy), "total"),
   );
-  // Sensitivity: nudge one input of the base case at a time.
-  const valueWith = (caseCh, mdlCh) => { const m = { ...model, ...mdlCh }; return valueCase({ ...model.base, ...caseCh }, m, price).iv; };
-  const rows = [
-    ["Revenue growth", "g", 2, "pts", "case"], ["Net margin in year 5", "m", 2, "pts", "case"], ["Free cash flow margin", "f", 2, "pts", "case"],
-    ["Share count shrinks", "b", 1, "pt", "case"], ["Exit P/E", "pe", 3, "×", "case"], ["Discount rate", "r", 1, "pt", "model"], ["Terminal growth", "tg", 0.5, "pt", "model"],
-  ];
-  const base = v.iv, tb = $("m-sens"); tb.replaceChildren();
-  rows.forEach(([label, k, step, unit, where]) => {
-    const cur = where === "case" ? model.base[k] : model[k];
-    const at = (x) => (where === "case" ? valueWith({ [k]: x }, {}) : valueWith({}, { [k]: x }));
-    const lo = at(Math.max(k === "pe" ? 1 : k === "r" ? model.tg + 1 : -50, cur - step)), hi = at(cur + step);
-    const sfx = unit === "×" ? "×" : "%", show = (x) => +x.toFixed(2) + sfx;
-    const cell = (val, x) => { const td = H("td"), ch = base ? val / base - 1 : 0; td.append(document.createTextNode(usd(val))); td.append(H("small", ch < 0 ? "dn" : "up", `${show(x)} · ${signed(ch, 0)}`)); return td; };
-    const tr = H("tr"); tr.append(H("td", "", label), cell(lo, Math.max(k === "pe" ? 1 : k === "r" ? model.tg + 1 : -50, cur - step)));
-    const now = H("td", "now"); now.append(document.createTextNode(usd(base)), H("small", "", show(cur))); tr.append(now, cell(hi, cur + step)); tb.append(tr);
-  });
 }
 
 /* ---------- Share image: the three cases as a PNG ---------- */
@@ -1131,8 +1129,8 @@ async function drawShare() {
   // Three case columns
   let top = P + 88; const footH = 64, sumH = sq ? 70 : 54, gap = 18;
   const colW = (W - 2 * P - 2 * gap) / 3; let colH = Hh - top - sumH - footH - 14;
-  const assume = (s) => [["Revenue growth", `${s.g}% a yr`], ["Net margin, yr 5", `${s.m}%`], ["FCF margin", `${s.f}%`], ["Buybacks", `${s.b}% a yr`], ["Exit P/E", `${s.pe}×`]];
-  const outs = (v) => [["EPS method", usd(v.eps)], ["DCF", usd(v.dcf)], ["EPS in year 5", usd(v.eps5)], ["Return a yr if bought", signed(v.ret, 1)]];
+  const assume = (s) => [["Revenue growth", `${s.g}% a yr`], [`Net margin, yr ${HZ()}`, `${s.m}%`], ["FCF margin", `${s.f}%`], ["Buybacks", `${s.b}% a yr`], ["Exit P/E", `${s.pe}×`]];
+  const outs = (v) => [["EPS method", usd(v.eps)], ["DCF", usd(v.dcf)], [`EPS in year ${HZ()}`, usd(v.eps5)], ["Return a yr if bought", signed(v.ret, 1)]];
   const bandH = sq ? 150 : 118, titleH = sq ? 36 : 26, rowH = Math.min(sq ? 46 : 40, Math.max(20, (colH - bandH - 2 * titleH - 18) / 9));
   // Square images have spare height: keep the rows tight and share the space above and below the cards.
   const used = bandH + 2 * titleH + 18 + 9 * rowH + 8, spare = colH - used;
@@ -1164,7 +1162,7 @@ async function drawShare() {
   ctx.fillStyle = "rgba(225,101,64,0.12)"; rr(ctx, W - P - bw, sy, bw, bh, bh / 2); ctx.fill();
   ctx.fillStyle = C.accent; ctx.fillText(buyTxt, W - P - 16, sy + bh * 0.66); ctx.textAlign = "left";
   ctx.font = F(400, sq ? 16 : 14); ctx.fillStyle = C.muted;
-  const line1 = `Discount rate ${model.r}% · Terminal growth ${model.tg}% · Value = ${how}`, line2 = `Buy below = base value less ${model.mos}% margin of safety`;
+  const line1 = `${HZ()}-year forecast · Discount rate ${model.r}% · Terminal growth ${model.tg}% · Value = ${how}`, line2 = `Buy below = base value less ${model.mos}% margin of safety`;
   ctx.fillText(fitText(ctx, line1, W - 2 * P - bw - 20), P, sy + (sq ? 20 : 16)); ctx.fillText(line2, P, sy + (sq ? 44 : 36));
 
   // Footer: brand
@@ -1182,6 +1180,7 @@ async function openShare() {
 }
 function closeShare() { $("share-modal").hidden = true; document.body.style.overflow = ""; $("share-open").focus(); }
 $("share-open").addEventListener("click", openShare);
+$("method-link").addEventListener("click", () => { $("method-d").open = true; });
 $("share-close").addEventListener("click", closeShare);
 $("share-modal").addEventListener("click", (e) => { if (e.target === $("share-modal")) closeShare(); });
 document.addEventListener("keydown", (e) => { if (e.key === "Escape" && !$("share-modal").hidden) closeShare(); });
