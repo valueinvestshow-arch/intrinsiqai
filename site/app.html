@@ -173,6 +173,45 @@ td.num, td .num { font-family: var(--f-mono); }
 .note { font-size: 13px; color: var(--muted); min-height: 1.4em; }
 .note.ok { color: var(--bull); font-weight: 500; }
 
+
+/* Share image */
+.share-bar { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 8px 12px; }
+.share-bar span { font-size: 13px; color: var(--muted); }
+.share-modal { position: fixed; inset: 0; z-index: 20; background: rgba(38, 38, 38, 0.45); display: grid; place-items: center; padding: max(16px, env(safe-area-inset-top, 0px)) max(16px, env(safe-area-inset-right, 0px)) max(16px, env(safe-area-inset-bottom, 0px)) max(16px, env(safe-area-inset-left, 0px)); }
+.share-box { background: var(--surface); border-radius: 18px; padding: 18px; width: min(960px, 100%); max-height: 100%; overflow: auto; display: grid; gap: 14px; box-shadow: 0 24px 60px -20px rgba(0, 0, 0, 0.45); }
+.share-top { display: flex; justify-content: space-between; align-items: center; gap: 12px; }
+.share-top h3 { font-size: 18px; font-weight: 700; }
+.share-x { border: 0; background: var(--sunken); width: 34px; height: 34px; border-radius: 50%; font-size: 18px; cursor: pointer; color: var(--ink); }
+.share-prev { background: var(--sunken); border-radius: 12px; padding: 12px; display: grid; place-items: center; }
+.share-prev canvas { display: block; max-width: 100%; height: auto; max-height: 58vh; border-radius: 6px; box-shadow: 0 2px 10px rgba(0, 0, 0, 0.12); }
+.share-ctl { display: flex; flex-wrap: wrap; gap: 10px; align-items: center; justify-content: space-between; }
+.share-ctl .acts { display: flex; gap: 8px; flex-wrap: wrap; }
+
+/* Method */
+.method { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 16px; align-items: start; }
+@media (max-width: 900px) { .method { grid-template-columns: 1fr; } }
+.m-card { padding: 20px; display: grid; gap: 12px; min-width: 0; }
+.m-card h3 { font-size: 19px; font-weight: 700; }
+.m-card > p { color: var(--muted); font-size: 15px; }
+.m-tag { font-size: 12px; font-weight: 600; letter-spacing: 0.08em; text-transform: uppercase; color: var(--accent); }
+.formula { background: var(--sunken); border-radius: 10px; padding: 10px 12px; font-size: 14.5px; line-height: 1.6; overflow-x: auto; }
+.steps-l { margin: 0; padding: 0; list-style: none; display: grid; gap: 0; counter-reset: s; }
+.steps-l li { counter-increment: s; display: grid; grid-template-columns: 26px minmax(0, 1fr) auto; gap: 10px; align-items: baseline; padding: 9px 0; border-bottom: 1px solid var(--line); font-size: 14.5px; }
+.steps-l li:last-child { border-bottom: 0; }
+.steps-l li::before { content: counter(s); width: 22px; height: 22px; border-radius: 50%; background: var(--accent-soft); color: var(--accent); font-size: 12px; font-weight: 700; display: grid; place-items: center; }
+.steps-l li span { color: var(--muted); font-size: 13px; display: block; }
+.steps-l li b { font-weight: 700; white-space: nowrap; }
+.steps-l li.total { background: var(--base-soft); margin: 4px -8px 0; padding: 10px 8px; border-radius: 10px; border-bottom: 0; }
+.m-wide { grid-column: 1 / -1; }
+.sens { width: 100%; border-collapse: collapse; font-size: 14.5px; min-width: 560px; }
+.sens th, .sens td { padding: 9px 10px; border-bottom: 1px solid var(--line); text-align: right; white-space: nowrap; }
+.sens th:first-child, .sens td:first-child { text-align: left; white-space: normal; }
+.sens th { font-size: 11.5px; font-weight: 600; letter-spacing: 0.07em; text-transform: uppercase; color: var(--muted); }
+.sens td.now { font-weight: 700; background: var(--base-soft); }
+.sens td small { display: block; font-size: 12px; color: var(--muted); font-weight: 400; }
+.sens .dn { color: var(--bear); } .sens .up { color: var(--bull); }
+.sens-bar { display: inline-block; height: 6px; border-radius: 3px; vertical-align: middle; margin-right: 6px; }
+
 /* Watchlist */
 .watch-grid { display: grid; grid-template-columns: minmax(0, 1fr); gap: 16px; align-items: start; }
 .sim { max-width: 560px; }
@@ -209,7 +248,7 @@ footer { border-top: 1px solid var(--line); padding-block: 20px 36px; color: var
     <div class="co"><span class="sq" id="co-sq"></span><div><b id="co-name"></b><small id="co-sub"></small></div></div>
     <div class="quote" id="quote" hidden><b class="num" id="q-price"></b><span class="num" id="q-chg"></span><small id="q-sub"></small></div>
     <div class="find"><input id="find" type="search" placeholder="Search ticker or company" autocomplete="off" aria-label="Search companies" aria-controls="find-list"><div class="find-list" id="find-list" role="listbox" hidden></div></div>
-    <nav class="nav" aria-label="Sections"><a href="#kpis">KPIs</a><a href="#valuation">Valuation</a><a href="#watchlist">Watchlist</a></nav>
+    <nav class="nav" aria-label="Sections"><a href="#kpis">KPIs</a><a href="#valuation">Valuation</a><a href="#method">Method</a><a href="#watchlist">Watchlist</a></nav>
     <div class="acct" id="acct" hidden><span id="acct-plan" class="pill wait"></span><button class="btn ghost small" id="acct-btn" type="button"></button></div>
     <div class="price-box">
       <label for="price">Price used in the model<br><span id="price-note"></span> <button class="linkish" id="price-reset" type="button" hidden>use last price</button></label>
@@ -287,6 +326,7 @@ footer { border-top: 1px solid var(--line); padding-block: 20px 36px; color: var
         </div>
       </div>
       <div class="card results">
+        <div class="share-bar"><span>Share your three cases as an image</span><button class="btn small" id="share-open" type="button">Download image</button></div>
         <div class="outs" id="outs"></div>
         <div class="plot"><svg id="range-svg" role="img" aria-label="Bear, base and bull value against the share price and your buy price"></svg></div>
         <div class="verdict"><span id="verdict-text"></span><span class="pill wait" id="verdict-pill"></span></div>
@@ -308,7 +348,42 @@ footer { border-top: 1px solid var(--line); padding-block: 20px 36px; color: var
         </div>
       </div>
     </div>
-    <p class="src">EPS method: revenue₅ × net margin ÷ shares₅ × exit P/E, discounted back. DCF: five years of free cash flow plus a terminal value, discounted, plus net cash, per current diluted share. Research tool, not investment advice.</p>
+    <p class="src">How these numbers are worked out, step by step: <a href="#method">see the method</a>. Research tool, not investment advice.</p>
+  </section>
+
+  <section id="method">
+    <div class="sec-head">
+      <p class="eyebrow">Method</p>
+      <h2>How the values are calculated</h2>
+      <p>Two simple models, run on your assumptions for each case. The numbers below are worked out live from the base case above, so change an assumption and watch them move.</p>
+    </div>
+    <div class="method" id="method-body">
+      <div class="card m-card">
+        <span class="m-tag">Method 1 · Earnings</span>
+        <h3>EPS method: what the shares could be worth in five years, brought back to today</h3>
+        <p>Grow revenue for five years, apply your year-5 net margin to get profit, divide by the share count left after buybacks, and price that profit at your exit P/E. Then discount it back, because money in five years is worth less than money today.</p>
+        <div class="formula">EPS in year 5 = revenue₅ × net margin ÷ shares₅<br>Value today = EPS₅ × exit P/E ÷ (1 + discount rate)⁵</div>
+        <ol class="steps-l" id="m-eps"></ol>
+      </div>
+      <div class="card m-card">
+        <span class="m-tag">Method 2 · Cash</span>
+        <h3>DCF: the cash the business makes, added up in today's money</h3>
+        <p>Estimate free cash flow for each of the next five years from revenue and your FCF margin, then a "terminal value" for every year after that, growing slowly forever. Discount each to today, add the cash the company holds (less its debt), and divide by today's shares.</p>
+        <div class="formula">FCFₜ = revenueₜ × FCF margin, each discounted by (1 + r)ᵗ<br>Terminal value = FCF₅ × (1 + terminal growth) ÷ (r − terminal growth)</div>
+        <ol class="steps-l" id="m-dcf"></ol>
+      </div>
+      <div class="card m-card m-wide">
+        <span class="m-tag">Putting it together</span>
+        <h3>From the two methods to your buy-below price</h3>
+        <ol class="steps-l" id="m-sum"></ol>
+      </div>
+      <div class="card m-card m-wide">
+        <span class="m-tag">What moves the number</span>
+        <h3>Change one assumption, keep the rest: the base value becomes</h3>
+        <div class="tbl"><table class="sens"><thead><tr><th>Assumption</th><th>Lower</th><th>Your base case</th><th>Higher</th></tr></thead><tbody id="m-sens"></tbody></table></div>
+        <p class="src">Small changes to growth, the exit multiple and the discount rate move the value most. That is why the bear and bull cases matter: they show how wide the range really is. Research tool, not investment advice.</p>
+      </div>
+    </div>
   </section>
 
   <section id="watchlist">
@@ -330,6 +405,17 @@ footer { border-top: 1px solid var(--line); padding-block: 20px 36px; color: var
   </section>
 </main>
 
+<div class="share-modal" id="share-modal" hidden role="dialog" aria-modal="true" aria-labelledby="share-h">
+  <div class="share-box">
+    <div class="share-top"><h3 id="share-h">Download your valuation</h3><button class="share-x" id="share-close" type="button" aria-label="Close">×</button></div>
+    <div class="share-prev"><canvas id="share-canvas" aria-label="Preview of the valuation image"></canvas></div>
+    <div class="share-ctl">
+      <div class="seg" id="share-size" role="group" aria-label="Image size"><button type="button" data-v="wide" aria-pressed="true">Wide 1200×675</button><button type="button" data-v="square" aria-pressed="false">Square 1080×1080</button></div>
+      <div class="acts"><button class="btn ghost small" id="share-copy" type="button">Copy image</button><button class="btn small" id="share-dl" type="button">Download PNG</button></div>
+    </div>
+    <p class="note" id="share-note" role="status"></p>
+  </div>
+</div>
 <footer><div class="wrap" id="foot"></div></footer>
 
 <script>
@@ -790,6 +876,7 @@ function renderVal() {
   const pill = $("verdict-pill"); pill.className = "pill " + cls; pill.textContent = lab;
   ROWS.forEach(([k, , , , , hint]) => { $("hist-" + k).textContent = hint(); });
   drawEps(vals);
+  renderMethod(vals);
 }
 $("alert-rule").addEventListener("change", renderVal);
 $("alert-custom").addEventListener("input", renderVal);
@@ -964,6 +1051,169 @@ function renderMail() {
   b.append(H("p", "muted", "Check the latest results still support your assumptions before acting."));
   mail.append(h, b);
 }
+
+
+/* ---------- How the values are calculated: live worked example and sensitivity ---------- */
+function stepLi(label, note, value, cls) { const li = H("li", cls || ""); const d = H("div"); d.append(document.createTextNode(label)); if (note) d.append(H("span", "", note)); li.append(d, H("b", "", value)); return li; }
+function renderMethod(vals) {
+  if (!$("m-eps")) return;
+  const s = model.base, r = model.r / 100, tg = Math.min(model.tg / 100, r - 0.005), n = CO.years, disc = Math.pow(1 + r, n);
+  const rev5 = CO.rev0 * Math.pow(1 + s.g / 100, n), sh5 = CO.shares0 * Math.pow(1 - s.b / 100, n), ni5 = rev5 * s.m / 100, v = vals.base;
+  const big = (x) => fmt(x, "usd"), shs = (x) => fmt(x, "sh");
+  $("m-eps").replaceChildren(
+    stepLi("Revenue today", CO.basis, big(CO.rev0)),
+    stepLi(`Revenue in year 5`, `grows ${s.g}% a year`, big(rev5)),
+    stepLi("Net income in year 5", `at a ${s.m}% net margin`, big(ni5)),
+    stepLi("Shares in year 5", `${shs(CO.shares0)} today, ${s.b}% fewer each year`, shs(sh5)),
+    stepLi("EPS in year 5", "net income ÷ shares", usd(v.eps5)),
+    stepLi("Share price in year 5", `EPS × ${s.pe}× exit P/E`, usd(v.eps5 * s.pe)),
+    stepLi("Value today", `÷ ${(disc).toFixed(2)}, which is (1 + ${model.r}%)⁵`, usd(v.eps), "total"),
+  );
+  let rev = CO.rev0, pv = 0; const flows = [];
+  for (let t = 1; t <= n; t++) { rev *= 1 + s.g / 100; const f = rev * s.f / 100, p = f / Math.pow(1 + r, t); pv += p; flows.push(fmt(f, "usd", true)); }
+  const f5 = rev * s.f / 100, tv = (f5 * (1 + tg)) / (r - tg), pvtv = tv / disc;
+  $("m-dcf").replaceChildren(
+    stepLi("Free cash flow, years 1 to 5", `${s.f}% of each year's revenue: ${flows.join(", ")}`, ""),
+    stepLi("Those five years in today's money", `each discounted at ${model.r}% a year`, big(pv)),
+    stepLi("Terminal value in year 5", `year-5 cash flow growing ${model.tg}% a year forever`, big(tv)),
+    stepLi("Terminal value in today's money", `÷ ${disc.toFixed(2)}`, big(pvtv)),
+    stepLi(CO.netCash >= 0 ? "Plus net cash" : "Less net debt", "cash and investments less debt, latest balance sheet", big(Math.abs(CO.netCash))),
+    stepLi("Value of the whole company", "the lines above added up", big(pv + pvtv + CO.netCash)),
+    stepLi("Value per share today", `÷ ${shs(CO.shares0)} shares`, usd(v.dcf), "total"),
+  );
+  const how = model.method === "eps" ? "EPS method only" : model.method === "dcf" ? "DCF only" : "average of the two methods";
+  const buy = v.iv * (1 - model.mos / 100);
+  $("m-sum").replaceChildren(
+    stepLi("EPS method", "base case", usd(v.eps)),
+    stepLi("DCF", "base case", usd(v.dcf)),
+    stepLi("Base value", `you chose: ${how}`, usd(v.iv)),
+    stepLi("Bear and bull values", "the same two methods, run on those cases' assumptions", `${usd(vals.bear.iv)} · ${usd(vals.bull.iv)}`),
+    stepLi("Buy below", `base value less your ${model.mos}% margin of safety, the cushion for being wrong`, usd(buy), "total"),
+  );
+  // Sensitivity: nudge one input of the base case at a time.
+  const valueWith = (caseCh, mdlCh) => { const m = { ...model, ...mdlCh }; return valueCase({ ...model.base, ...caseCh }, m, price).iv; };
+  const rows = [
+    ["Revenue growth", "g", 2, "pts", "case"], ["Net margin in year 5", "m", 2, "pts", "case"], ["Free cash flow margin", "f", 2, "pts", "case"],
+    ["Share count shrinks", "b", 1, "pt", "case"], ["Exit P/E", "pe", 3, "×", "case"], ["Discount rate", "r", 1, "pt", "model"], ["Terminal growth", "tg", 0.5, "pt", "model"],
+  ];
+  const base = v.iv, tb = $("m-sens"); tb.replaceChildren();
+  rows.forEach(([label, k, step, unit, where]) => {
+    const cur = where === "case" ? model.base[k] : model[k];
+    const at = (x) => (where === "case" ? valueWith({ [k]: x }, {}) : valueWith({}, { [k]: x }));
+    const lo = at(Math.max(k === "pe" ? 1 : k === "r" ? model.tg + 1 : -50, cur - step)), hi = at(cur + step);
+    const sfx = unit === "×" ? "×" : "%", show = (x) => +x.toFixed(2) + sfx;
+    const cell = (val, x) => { const td = H("td"), ch = base ? val / base - 1 : 0; td.append(document.createTextNode(usd(val))); td.append(H("small", ch < 0 ? "dn" : "up", `${show(x)} · ${signed(ch, 0)}`)); return td; };
+    const tr = H("tr"); tr.append(H("td", "", label), cell(lo, Math.max(k === "pe" ? 1 : k === "r" ? model.tg + 1 : -50, cur - step)));
+    const now = H("td", "now"); now.append(document.createTextNode(usd(base)), H("small", "", show(cur))); tr.append(now, cell(hi, cur + step)); tb.append(tr);
+  });
+}
+
+/* ---------- Share image: the three cases as a PNG ---------- */
+const SHARE = { size: "wide" };
+function rr(ctx, x, y, w, h, r) { ctx.beginPath(); ctx.moveTo(x + r, y); ctx.arcTo(x + w, y, x + w, y + h, r); ctx.arcTo(x + w, y + h, x, y + h, r); ctx.arcTo(x, y + h, x, y, r); ctx.arcTo(x, y, x + w, y, r); ctx.closePath(); }
+function fitText(ctx, text, max) { if (ctx.measureText(text).width <= max) return text; let t = text; while (t.length > 1 && ctx.measureText(t + "…").width > max) t = t.slice(0, -1); return t + "…"; }
+function drawLogo(ctx, x, y, s) {
+  const k = s / 64; ctx.save(); ctx.translate(x, y); ctx.scale(k, k);
+  ctx.fillStyle = "#E16540"; rr(ctx, 0, 0, 64, 64, 14); ctx.fill();
+  ctx.fillStyle = "rgba(255,255,255,0.6)"; rr(ctx, 13, 18, 38, 7, 3.5); ctx.fill();
+  ctx.fillStyle = "#FFFFFF"; ctx.beginPath(); ctx.arc(32, 41, 9.5, 0, Math.PI * 2); ctx.fill(); ctx.restore();
+}
+async function drawShare() {
+  const W = SHARE.size === "square" ? 1080 : 1200, Hh = SHARE.size === "square" ? 1080 : 675, SC = 2, P = 52;
+  const cv = $("share-canvas"); cv.width = W * SC; cv.height = Hh * SC; cv.style.width = W + "px";
+  const ctx = cv.getContext("2d"); ctx.setTransform(SC, 0, 0, SC, 0, 0);
+  try { await Promise.all(["400", "600", "800"].map((w) => document.fonts.load(`${w} 20px "DM Sans"`))); } catch {}
+  const F = (w, px) => `${w} ${px}px "DM Sans", "Segoe UI", system-ui, sans-serif`;
+  const C = { bg: "#FAF9F7", ink: "#262626", muted: "#6B6862", line: "#E7E4DF", accent: "#E16540", bear: "#C94A4A", base: "#B07A06", bull: "#23875A" };
+  const SOFT = { bear: "rgba(201,74,74,0.10)", base: "rgba(176,122,6,0.12)", bull: "rgba(35,135,90,0.11)" };
+  const vals = valueAll(model, price), sq = SHARE.size === "square";
+  ctx.fillStyle = C.bg; ctx.fillRect(0, 0, W, Hh);
+  ctx.fillStyle = C.accent; ctx.fillRect(0, Hh - 8, W, 8);
+
+  // Header: company and price
+  ctx.textBaseline = "alphabetic"; ctx.fillStyle = C.ink; ctx.font = F(800, sq ? 40 : 36);
+  const live = lastPrice(D.ticker) && Math.abs(price - lastPrice(D.ticker)) < 0.005;
+  const right = W - P; ctx.textAlign = "right"; ctx.font = F(800, sq ? 34 : 30); ctx.fillText(usd(price), right, P + 30);
+  ctx.font = F(400, 15); ctx.fillStyle = C.muted; ctx.fillText(live ? `Last price, ${pxDate()}` : "Price used in the model", right, P + 52);
+  const priceW = Math.max(ctx.measureText(live ? `Last price, ${pxDate()}` : "Price used in the model").width, 120) + 30;
+  ctx.textAlign = "left"; ctx.fillStyle = C.ink; ctx.font = F(800, sq ? 40 : 36);
+  ctx.fillText(fitText(ctx, D.name, W - 2 * P - priceW), P, P + 32);
+  ctx.font = F(400, 16); ctx.fillStyle = C.muted;
+  const when = new Date().toLocaleDateString("en-GB", { day: "numeric", month: "short", year: "numeric" });
+  ctx.fillText(`${D.ticker} · ${D.exchange || "US"} · Bear, base and bull valuation · ${when}`, P, P + 58);
+
+  // Three case columns
+  let top = P + 88; const footH = 64, sumH = sq ? 70 : 54, gap = 18;
+  const colW = (W - 2 * P - 2 * gap) / 3; let colH = Hh - top - sumH - footH - 14;
+  const assume = (s) => [["Revenue growth", `${s.g}% a yr`], ["Net margin, yr 5", `${s.m}%`], ["FCF margin", `${s.f}%`], ["Buybacks", `${s.b}% a yr`], ["Exit P/E", `${s.pe}×`]];
+  const outs = (v) => [["EPS method", usd(v.eps)], ["DCF", usd(v.dcf)], ["EPS in year 5", usd(v.eps5)], ["Return a yr if bought", signed(v.ret, 1)]];
+  const bandH = sq ? 150 : 118, titleH = sq ? 36 : 26, rowH = Math.min(sq ? 46 : 40, Math.max(20, (colH - bandH - 2 * titleH - 18) / 9));
+  // Square images have spare height: keep the rows tight and share the space above and below the cards.
+  const used = bandH + 2 * titleH + 18 + 9 * rowH + 8, spare = colH - used;
+  if (spare > 0) { top += spare / 2; colH = used; }
+  CASES.forEach((c, i) => {
+    const x = P + i * (colW + gap), v = vals[c], s = model[c];
+    ctx.fillStyle = "#FFFFFF"; rr(ctx, x, top, colW, colH, 16); ctx.fill(); ctx.strokeStyle = C.line; ctx.lineWidth = 1; ctx.stroke();
+    ctx.save(); rr(ctx, x, top, colW, colH, 16); ctx.clip(); ctx.fillStyle = SOFT[c]; ctx.fillRect(x, top, colW, bandH); ctx.restore();
+    ctx.fillStyle = C[c]; ctx.font = F(700, sq ? 20 : 17); ctx.fillText(CASE_NAME[c] + " case", x + 18, top + (sq ? 38 : 32));
+    ctx.font = F(800, sq ? 48 : 40); ctx.fillText(usd(v.iv), x + 18, top + (sq ? 92 : 78));
+    ctx.font = F(600, sq ? 17 : 15); ctx.fillStyle = C.muted; ctx.fillText(`${signed(v.iv / price - 1, 0)} vs price`, x + 18, top + (sq ? 124 : 102));
+    let y = top + bandH + titleH;
+    const block = (title, rows) => {
+      ctx.font = F(600, sq ? 14 : 12); ctx.fillStyle = C.accent; ctx.fillText(title.toUpperCase().split("").join(String.fromCharCode(8202)), x + 18, y - (sq ? 8 : 6));
+      rows.forEach(([k, val]) => {
+        ctx.font = F(400, sq ? 18 : 15); ctx.fillStyle = C.muted; ctx.textAlign = "left"; ctx.fillText(k, x + 18, y + rowH * 0.7);
+        ctx.font = F(600, sq ? 18 : 15); ctx.fillStyle = C.ink; ctx.textAlign = "right"; ctx.fillText(val, x + colW - 18, y + rowH * 0.7); ctx.textAlign = "left";
+        y += rowH;
+      });
+      y += titleH;
+    };
+    block("Assumptions", assume(s)); y -= 6; block("Outcomes", outs(v));
+  });
+
+  // Shared inputs and the buy price
+  const sy = top + colH + (sq ? Math.max(14, (Hh - footH - sumH - top - colH) / 2) : 14), buy = vals.base.iv * (1 - model.mos / 100);
+  const how = model.method === "eps" ? "EPS method only" : model.method === "dcf" ? "DCF only" : "average of EPS and DCF";
+  ctx.font = F(800, sq ? 22 : 19); ctx.textAlign = "right"; const buyTxt = `Buy below ${usd(buy)}`, bw = ctx.measureText(buyTxt).width + 32, bh = sq ? 48 : 40;
+  ctx.fillStyle = "rgba(225,101,64,0.12)"; rr(ctx, W - P - bw, sy, bw, bh, bh / 2); ctx.fill();
+  ctx.fillStyle = C.accent; ctx.fillText(buyTxt, W - P - 16, sy + bh * 0.66); ctx.textAlign = "left";
+  ctx.font = F(400, sq ? 16 : 14); ctx.fillStyle = C.muted;
+  const line1 = `Discount rate ${model.r}% · Terminal growth ${model.tg}% · Value = ${how}`, line2 = `Buy below = base value less ${model.mos}% margin of safety`;
+  ctx.fillText(fitText(ctx, line1, W - 2 * P - bw - 20), P, sy + (sq ? 20 : 16)); ctx.fillText(line2, P, sy + (sq ? 44 : 36));
+
+  // Footer: brand
+  const fy = Hh - footH + 6; drawLogo(ctx, P, fy, 32);
+  ctx.font = F(800, 22); ctx.fillStyle = C.ink; ctx.fillText("buybelow", P + 44, fy + 24); const bwid = ctx.measureText("buybelow").width;
+  ctx.fillStyle = C.accent; ctx.fillText(".io", P + 44 + bwid, fy + 24);
+  ctx.font = F(400, 13); ctx.fillStyle = C.muted; ctx.textAlign = "right";
+  ctx.fillText("Figures from SEC filings. My assumptions, not advice.", W - P, fy + 22); ctx.textAlign = "left";
+}
+function shareBlob() { return new Promise((res) => $("share-canvas").toBlob(res, "image/png")); }
+async function openShare() {
+  if (!CO.ok) return;
+  $("share-modal").hidden = false; $("share-note").textContent = ""; document.body.style.overflow = "hidden";
+  await drawShare(); $("share-dl").focus();
+}
+function closeShare() { $("share-modal").hidden = true; document.body.style.overflow = ""; $("share-open").focus(); }
+$("share-open").addEventListener("click", openShare);
+$("share-close").addEventListener("click", closeShare);
+$("share-modal").addEventListener("click", (e) => { if (e.target === $("share-modal")) closeShare(); });
+document.addEventListener("keydown", (e) => { if (e.key === "Escape" && !$("share-modal").hidden) closeShare(); });
+$("share-size").querySelectorAll("button").forEach((b) => b.addEventListener("click", async () => {
+  SHARE.size = b.dataset.v; $("share-size").querySelectorAll("button").forEach((x) => x.setAttribute("aria-pressed", String(x === b))); await drawShare();
+}));
+$("share-dl").addEventListener("click", async () => {
+  const blob = await shareBlob(); if (!blob) return;
+  const url = URL.createObjectURL(blob), a = document.createElement("a");
+  a.href = url; a.download = `${D.ticker}-valuation-buybelow-${SHARE.size}.png`; document.body.append(a); a.click(); a.remove();
+  setTimeout(() => URL.revokeObjectURL(url), 4000);
+  $("share-note").className = "note ok"; $("share-note").textContent = "Downloaded.";
+});
+$("share-copy").addEventListener("click", async () => {
+  const note = $("share-note");
+  try { await navigator.clipboard.write([new ClipboardItem({ "image/png": shareBlob() })]); note.className = "note ok"; note.textContent = "Copied. Paste it into a post or message."; }
+  catch { note.className = "note"; note.textContent = "This browser can't copy images. Use Download PNG instead."; }
+});
 
 /* ---------- Price ---------- */
 function setPrice(v, from) {
