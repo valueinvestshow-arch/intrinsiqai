@@ -459,11 +459,19 @@ On the live site this posts to /api/waitlist. In a preview it validates and says
 const WAITLIST_ENDPOINT = "/api/waitlist";
 const CONSENT_TEXT = "Email me about BuyBelow early access. Unsubscribe any time.";
 const PREVIEW = location.protocol !== "https:" && location.protocol !== "http:" || /claude|localhost|127\.0\.0\.1/.test(location.hostname);
+const SIGNIN_ERRORS = {
+  "google-cancelled": "Google sign-in was cancelled. Try again whenever you like.",
+  "google-expired": "That Google sign-in took too long or was opened in another window. Try again.",
+  "google-keys": "Google sign-in isn't set up correctly on our side yet (code: keys). Join with your email for now.",
+  "google-email": "Google didn't share a confirmed email address, so we couldn't add you. Join with your email instead.",
+  "google-failed": "Google sign-in didn't complete. Try again.",
+  "google-off": "Google sign-in isn't switched on yet. Join with your email for now.",
+};
 /* Join with Google: shown only when the live site has Google sign-in switched on. Needs the same consent tick. */
 (async function googleJoin() {
   let me = null;
   try { const r = await fetch("/api/me", { headers: { Accept: "application/json" } }); if (r.ok) me = await r.json(); } catch { /* preview, or offline */ }
-  const joined = new URLSearchParams(location.search).get("joined") === "google";
+  const params = new URLSearchParams(location.search), joined = params.get("joined") === "google", why = params.get("signin");
   document.querySelectorAll("form.signup").forEach((form) => {
     const btn = form.querySelector(".gbtn"), or = form.querySelector(".or"), note = form.querySelector(".form-note");
     if (me && me.ways && me.ways.google) { btn.hidden = false; or.hidden = false; }
@@ -477,7 +485,8 @@ const PREVIEW = location.protocol !== "https:" && location.protocol !== "http:" 
       note.className = "form-note ok"; note.textContent = `You're on the list as ${me.email}. We'll email you the day it opens.`;
     }
   });
-  if (joined) history.replaceState(null, "", location.pathname + location.hash);
+  if (why && SIGNIN_ERRORS[why]) { const note = document.querySelector('form[data-form="hero"] .form-note'); note.className = "form-note err"; note.textContent = SIGNIN_ERRORS[why]; }
+  if (joined || why) history.replaceState(null, "", location.pathname + location.hash);
 })();
 
 document.querySelectorAll("form.signup").forEach((form) => {

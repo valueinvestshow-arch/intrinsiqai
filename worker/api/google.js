@@ -50,10 +50,17 @@ function readIdToken(idToken, clientId) {
 }
 
 export async function callback({ request, env }) {
-  const url = new URL(request.url), fail = (why) => new Response(null, { status: 302, headers: { Location: back(request, why), "Set-Cookie": stateCookie("", true), "Cache-Control": "no-store" } });
+  const url = new URL(request.url), joining = ["hero", "final"].includes(cookie(request, JOIN_COOKIE));
+  // On failure, say which step failed, and go back to wherever the person started.
+  const fail = (why) => {
+    const headers = new Headers({ Location: new URL((joining ? "/?signin=" : "/app?signin=") + why + (joining ? "#top" : ""), request.url).toString(), "Cache-Control": "no-store" });
+    headers.append("Set-Cookie", stateCookie("", true)); headers.append("Set-Cookie", joinCookie("", true));
+    return new Response(null, { status: 302, headers });
+  };
   if (!googleEnabled(env) || !env.DB) return fail("google-off");
+  if (url.searchParams.get("error")) return fail("google-cancelled");   // e.g. the person pressed Cancel at Google
   const state = url.searchParams.get("state"), code = url.searchParams.get("code"), expected = cookie(request, STATE_COOKIE);
-  if (!code || !state || !expected || state !== expected) return fail("google-failed");
+  if (!code || !state || !expected || state !== expected) return fail("google-expired");
 
   let tokens;
   try {
@@ -63,12 +70,12 @@ export async function callback({ request, env }) {
       headers: { "Content-Type": "application/x-www-form-urlencoded" },
       body: new URLSearchParams({ code, client_id: env.GOOGLE_CLIENT_ID, client_secret: env.GOOGLE_CLIENT_SECRET, redirect_uri: redirectUri(request), grant_type: "authorization_code" }).toString(),
     });
-    if (!res.ok) return fail("google-failed");
+    if (!res.ok) return fail("google-keys");   // Google refused our client ID and secret, or the return address
     tokens = await res.json();
   } catch { return fail("google-failed"); }
 
   const email = tokens && tokens.id_token ? readIdToken(tokens.id_token, env.GOOGLE_CLIENT_ID) : null;
-  if (!email || email.length > 254) return fail("google-failed");
+  if (!email || email.length > 254) return fail("google-email");
 
   // Local development only (.dev.vars): new accounts start subscribed.
   const plan = env.DEV_ECHO_LOGIN_LINK === "1" && env.DEV_AUTO_SUBSCRIBE === "1" ? "premium" : "free";

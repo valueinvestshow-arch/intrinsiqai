@@ -1355,8 +1355,8 @@ find.addEventListener("keydown", (e) => {
   $("co-name").textContent = "Loading companies…";
   if (APP) { await loadAccount(); const why = new URLSearchParams(location.search).get("signin");
     if (why === "expired") showSignin("That sign-in link has expired or was already used. Ask for a new one.");
-    if (why === "google-failed") showSignin("Google sign-in didn't complete. Try again.");
-    if (why === "google-off") showSignin("Google sign-in is not switched on yet.");
+    const gErr = { "google-cancelled": "Google sign-in was cancelled.", "google-expired": "That Google sign-in took too long. Try again.", "google-keys": "Google sign-in isn't set up correctly yet (code: keys).", "google-email": "Google didn't share a confirmed email address.", "google-failed": "Google sign-in didn't complete. Try again.", "google-off": "Google sign-in is not switched on yet." };
+    if (gErr[why]) showSignin(gErr[why]);
     if (why) history.replaceState(null, "", "/app"); }
   try { const r = await fetch(APP ? "/data/index.json" : "data/index.json"); if (!r.ok) throw new Error(r.status); const j = await r.json(); INDEX = j.companies; INDEX.forEach((row) => { row[1] = cleanName(row[1]); }); $("foot").textContent = `BuyBelow covers ${INDEX.length.toLocaleString()} NYSE and Nasdaq listings (${INDEX.filter((r) => r[2] >= 0).length.toLocaleString()} with financials), built ${fmtDate(j.built)}. Financials: SEC EDGAR XBRL company facts (10-K and 10-Q filings). Share prices are typed values, not live quotes. Research tool, not investment advice. Company names are trademarks of their owners; BuyBelow is not affiliated with them.`; }
   catch { $("co-name").textContent = "Couldn't load the company list"; $("co-sub").textContent = "Reload the page to try again."; return; }
