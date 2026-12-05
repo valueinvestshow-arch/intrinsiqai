@@ -20,6 +20,8 @@ function cookie(request, name) {
   return null;
 }
 
+// Secrets pasted into the dashboard sometimes carry spaces, line breaks, quotes or the "NAME=" prefix from a settings file.
+const clean = (v, name) => String(v || "").trim().replace(new RegExp("^" + name + "\\s*=\\s*"), "").replace(/^["']|["']$/g, "").trim();
 export const googleEnabled = (env) => !!(env.GOOGLE_CLIENT_ID && env.GOOGLE_CLIENT_SECRET);
 
 export function start({ request, env }) {
@@ -27,7 +29,7 @@ export function start({ request, env }) {
   // "state" ties Google's reply to this browser, so nobody can be signed in to an account by a forged link.
   const state = randomToken(24);
   const url = new URL("https://accounts.google.com/o/oauth2/v2/auth");
-  url.search = new URLSearchParams({ client_id: env.GOOGLE_CLIENT_ID, redirect_uri: redirectUri(request), response_type: "code", scope: "openid email", state, prompt: "select_account" }).toString();
+  url.search = new URLSearchParams({ client_id: clean(env.GOOGLE_CLIENT_ID, "GOOGLE_CLIENT_ID"), redirect_uri: redirectUri(request), response_type: "code", scope: "openid email", state, prompt: "select_account" }).toString();
   const headers = new Headers({ Location: url.toString(), "Cache-Control": "no-store" });
   headers.append("Set-Cookie", stateCookie(state));
   // Joining the waitlist needs the consent box ticked on the page; remember which form it came from.
@@ -68,7 +70,7 @@ export async function callback({ request, env }) {
 
       method: "POST",
       headers: { "Content-Type": "application/x-www-form-urlencoded" },
-      body: new URLSearchParams({ code, client_id: env.GOOGLE_CLIENT_ID, client_secret: env.GOOGLE_CLIENT_SECRET, redirect_uri: redirectUri(request), grant_type: "authorization_code" }).toString(),
+      body: new URLSearchParams({ code, client_id: clean(env.GOOGLE_CLIENT_ID, "GOOGLE_CLIENT_ID"), client_secret: clean(env.GOOGLE_CLIENT_SECRET, "GOOGLE_CLIENT_SECRET"), redirect_uri: redirectUri(request), grant_type: "authorization_code" }).toString(),
     });
     if (!res.ok) {
       // Google says why: a wrong client ID or secret, a return address it doesn't know, or a code that was already used or expired.
@@ -78,7 +80,7 @@ export async function callback({ request, env }) {
     tokens = await res.json();
   } catch { return fail("google-failed"); }
 
-  const email = tokens && tokens.id_token ? readIdToken(tokens.id_token, env.GOOGLE_CLIENT_ID) : null;
+  const email = tokens && tokens.id_token ? readIdToken(tokens.id_token, clean(env.GOOGLE_CLIENT_ID, "GOOGLE_CLIENT_ID")) : null;
   if (!email || email.length > 254) return fail("google-email");
 
   // Local development only (.dev.vars): new accounts start subscribed.
