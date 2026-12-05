@@ -73,7 +73,7 @@ export async function callback({ request, env }) {
     if (!res.ok) {
       // Google says why: a wrong client ID or secret, a return address it doesn't know, or a code that was already used or expired.
       let err = ""; try { err = (await res.json()).error || ""; } catch {}
-      return fail(err === "invalid_client" || err === "unauthorized_client" || err === "redirect_uri_mismatch" ? "google-keys" : err === "invalid_grant" ? "google-expired" : "google-failed");
+      return fail(err === "invalid_client" || err === "unauthorized_client" ? "google-keys" : err === "redirect_uri_mismatch" ? "google-redirect" : err === "invalid_grant" ? "google-expired" : "google-failed");
     }
     tokens = await res.json();
   } catch { return fail("google-failed"); }
