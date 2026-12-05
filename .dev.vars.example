@@ -14,5 +14,8 @@ ADMIN_TOKEN=local-admin
 GOOGLE_CLIENT_ID=
 GOOGLE_CLIENT_SECRET=
 
+# Optional: your Marketstack key, for end-of-day share prices (used instead of Twelve Data when set).
+MARKETSTACK_API_KEY=
+
 # Optional: your Twelve Data key, for real share prices. Without it, prices are placeholders you can type over.
 TWELVEDATA_API_KEY=

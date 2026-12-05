@@ -79,7 +79,7 @@ Delete someone on request: D1 → Console → `DELETE FROM waitlist WHERE email 
 |---|---|---|
 | SEC EDGAR company facts | every financial statement figure | US government public data. Free to use and republish. Send a User-Agent naming the app and a contact email, and stay under 10 requests a second. |
 | open.er-api.com | converting foreign filers to US dollars | Free tier allows commercial use with a visible "Rates By Exchange Rate API" link (the prototype shows it). Raw rates may not be redistributed, so move to a paid plan before launch. |
-| Share prices | price, market value, ADR ratio | **No source is included.** Prices need a licensed feed with the right to display them to your customers. The prototype reads an optional `data/prices.json` (`{"asOf": ..., "p": {"TICKER": [price, dayChangePct, marketValue, sector, industry]}}`); without it, prices are typed in. |
+| Share prices | price, buy-price emails | **No source is included.** Prices need a licensed feed with the right to display them to your customers. The prototype reads an optional `data/prices.json` (`{"asOf": ..., "p": {"TICKER": [price, dayChangePct, marketValue, sector, industry]}}`); without it, prices are typed in. |
 
 Rebuild the company data (about 70 MB, not kept in this repository):
 

@@ -20,6 +20,7 @@ crons = ["*/15 * * * *"]
 
 # Secrets, set in the dashboard (Settings -> Variables and Secrets), never in this file:
 #   ADMIN_TOKEN          the waitlist admin page
-#   TWELVEDATA_API_KEY   share prices
+#   MARKETSTACK_API_KEY  end-of-day share prices (preferred when set)
+#   TWELVEDATA_API_KEY   share prices, if Marketstack is not set
 #   RESEND_API_KEY       sign-in and buy-price emails
 #   GOOGLE_CLIENT_ID, GOOGLE_CLIENT_SECRET   "Continue with Google"
