@@ -70,7 +70,11 @@ export async function callback({ request, env }) {
       headers: { "Content-Type": "application/x-www-form-urlencoded" },
       body: new URLSearchParams({ code, client_id: env.GOOGLE_CLIENT_ID, client_secret: env.GOOGLE_CLIENT_SECRET, redirect_uri: redirectUri(request), grant_type: "authorization_code" }).toString(),
     });
-    if (!res.ok) return fail("google-keys");   // Google refused our client ID and secret, or the return address
+    if (!res.ok) {
+      // Google says why: a wrong client ID or secret, a return address it doesn't know, or a code that was already used or expired.
+      let err = ""; try { err = (await res.json()).error || ""; } catch {}
+      return fail(err === "invalid_client" || err === "unauthorized_client" || err === "redirect_uri_mismatch" ? "google-keys" : err === "invalid_grant" ? "google-expired" : "google-failed");
+    }
     tokens = await res.json();
   } catch { return fail("google-failed"); }
 
