@@ -5,6 +5,9 @@
 import { randomToken, createSession, sessionCookie } from "../lib.js";
 
 const STATE_COOKIE = "__Host-bb_oauth";
+const JOIN_COOKIE = "__Host-bb_join";   // set when someone starts from the waitlist form, with consent ticked
+const JOIN_CONSENT_TEXT = "Email me about BuyBelow early access. Unsubscribe any time.";
+const joinCookie = (value, clear = false) => `${JOIN_COOKIE}=${clear ? "" : value}; Path=/; HttpOnly; Secure; SameSite=Lax; Max-Age=${clear ? 0 : 600}`;
 const stateCookie = (value, clear = false) => `${STATE_COOKIE}=${clear ? "" : value}; Path=/; HttpOnly; Secure; SameSite=Lax; Max-Age=${clear ? 0 : 600}`;
 const redirectUri = (request) => new URL("/api/auth/google/callback", request.url).toString();
 const back = (request, why) => new URL("/app?signin=" + why, request.url).toString();
@@ -25,7 +28,12 @@ export function start({ request, env }) {
   const state = randomToken(24);
   const url = new URL("https://accounts.google.com/o/oauth2/v2/auth");
   url.search = new URLSearchParams({ client_id: env.GOOGLE_CLIENT_ID, redirect_uri: redirectUri(request), response_type: "code", scope: "openid email", state, prompt: "select_account" }).toString();
-  return new Response(null, { status: 302, headers: { Location: url.toString(), "Set-Cookie": stateCookie(state), "Cache-Control": "no-store" } });
+  const headers = new Headers({ Location: url.toString(), "Cache-Control": "no-store" });
+  headers.append("Set-Cookie", stateCookie(state));
+  // Joining the waitlist needs the consent box ticked on the page; remember which form it came from.
+  const q = new URL(request.url).searchParams, form = q.get("join");
+  headers.append("Set-Cookie", (form === "hero" || form === "final") && q.get("consent") === "1" ? joinCookie(form) : joinCookie("", true));
+  return new Response(null, { status: 302, headers });
 }
 
 // The ID token comes straight from Google over HTTPS in exchange for our secret, so its contents can be trusted
@@ -49,7 +57,8 @@ export async function callback({ request, env }) {
 
   let tokens;
   try {
-    const res = await fetch("https://oauth2.googleapis.com/token", {
+    const res = await fetch(env.GOOGLE_TOKEN_URL || "https://oauth2.googleapis.com/token", {   // the override is for local tests only
+
       method: "POST",
       headers: { "Content-Type": "application/x-www-form-urlencoded" },
       body: new URLSearchParams({ code, client_id: env.GOOGLE_CLIENT_ID, client_secret: env.GOOGLE_CLIENT_SECRET, redirect_uri: redirectUri(request), grant_type: "authorization_code" }).toString(),
@@ -66,7 +75,13 @@ export async function callback({ request, env }) {
   await env.DB.prepare("INSERT OR IGNORE INTO users (id, email, plan) VALUES (?1, ?2, ?3)").bind(randomToken(12), email, plan).run();
   const user = await env.DB.prepare("SELECT id FROM users WHERE email = ?1").bind(email).first();
   const session = await createSession(env, user.id);
-  const headers = new Headers({ Location: new URL("/app", request.url).toString(), "Cache-Control": "no-store", "Referrer-Policy": "no-referrer" });
-  headers.append("Set-Cookie", sessionCookie(session)); headers.append("Set-Cookie", stateCookie("", true));
+  // Started from the waitlist form: add them to the list with the consent they gave, and send them back to the page.
+  const join = cookie(request, JOIN_COOKIE);
+  if (join === "hero" || join === "final") {
+    await env.DB.prepare("INSERT OR IGNORE INTO waitlist (email, current_method, source, consent, consent_text) VALUES (?1, NULL, ?2, 1, ?3)").bind(email, join, JOIN_CONSENT_TEXT).run();
+  }
+  const to = join === "hero" || join === "final" ? "/?joined=google#" + (join === "final" ? "join" : "top") : "/app";
+  const headers = new Headers({ Location: new URL(to, request.url).toString(), "Cache-Control": "no-store", "Referrer-Policy": "no-referrer" });
+  headers.append("Set-Cookie", sessionCookie(session)); headers.append("Set-Cookie", stateCookie("", true)); headers.append("Set-Cookie", joinCookie("", true));
   return new Response(null, { status: 302, headers });
 }

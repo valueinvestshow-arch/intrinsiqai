@@ -81,6 +81,9 @@ body::before { content: ""; position: fixed; inset: 0 0 auto; height: env(safe-a
 .consent { display: grid; grid-template-columns: 18px minmax(0, 1fr); gap: 9px; align-items: start; font-size: 13px; color: var(--muted); cursor: pointer; }
 .consent input { width: 16px; height: 16px; margin: 2px 0 0; accent-color: var(--accent); }
 .hp { position: absolute; left: -9999px; width: 1px; height: 1px; overflow: hidden; }
+.or { display: flex; align-items: center; gap: 10px; color: var(--muted); font-size: 13px; }
+.or::before, .or::after { content: ""; flex: 1; height: 1px; background: var(--line); }
+.btn.gbtn { background: var(--surface); color: var(--ink); border: 1px solid var(--line); box-shadow: 0 1px 2px rgba(38, 38, 38, 0.1); }
 .form-note { font-size: 14px; color: var(--muted); min-height: 1.4em; text-align: center; }
 .form-note.ok { color: var(--bull); font-weight: 500; }
 .form-note.err { color: var(--bear); font-weight: 500; }
@@ -253,6 +256,8 @@ footer .wrap { display: grid; gap: 10px; }
       <label class="sr" for="hero-email">Email</label>
       <input id="hero-email" name="email" type="email" autocomplete="email" placeholder="you@example.com" required>
       <button class="btn" type="submit">Join the waitlist <span class="arrow" aria-hidden="true">→</span></button>
+      <div class="or" hidden><span>or</span></div>
+      <button class="btn gbtn" type="button" hidden><svg viewBox="0 0 18 18" width="18" height="18" aria-hidden="true"><path fill="#4285F4" d="M17.64 9.2c0-.64-.06-1.25-.16-1.84H9v3.48h4.84a4.14 4.14 0 0 1-1.8 2.72v2.26h2.92c1.7-1.57 2.68-3.88 2.68-6.62z"/><path fill="#34A853" d="M9 18c2.43 0 4.47-.8 5.96-2.18l-2.92-2.26c-.8.54-1.84.86-3.04.86-2.34 0-4.32-1.58-5.03-3.7H.96v2.33A9 9 0 0 0 9 18z"/><path fill="#FBBC05" d="M3.97 10.72a5.4 5.4 0 0 1 0-3.44V4.95H.96a9 9 0 0 0 0 8.1l3.01-2.33z"/><path fill="#EA4335" d="M9 3.58c1.32 0 2.5.45 3.44 1.35l2.58-2.58A9 9 0 0 0 .96 4.95l3.01 2.33C4.68 5.16 6.66 3.58 9 3.58z"/></svg>Join with Google</button>
       <label class="consent" for="hero-consent"><input id="hero-consent" name="consent" type="checkbox" value="yes"><span>Email me about BuyBelow early access. Unsubscribe any time. <a href="privacy.html">Privacy</a></span></label>
       <div class="hp" aria-hidden="true"><label for="hero-company">Company</label><input id="hero-company" name="company" type="text" tabindex="-1" autocomplete="off"></div>
       <p class="form-note" role="status" aria-live="polite">Free to join. No card.</p>
@@ -425,6 +430,8 @@ footer .wrap { display: grid; gap: 10px; }
         <select id="f-how" name="current_method"><option value="">Choose one</option><option>My own spreadsheet</option><option>A paid research tool</option><option>Analyst targets</option><option>I don't yet</option></select>
       </label>
       <button class="btn" type="submit">Join the waitlist <span class="arrow" aria-hidden="true">→</span></button>
+      <div class="or" hidden><span>or</span></div>
+      <button class="btn gbtn" type="button" hidden><svg viewBox="0 0 18 18" width="18" height="18" aria-hidden="true"><path fill="#4285F4" d="M17.64 9.2c0-.64-.06-1.25-.16-1.84H9v3.48h4.84a4.14 4.14 0 0 1-1.8 2.72v2.26h2.92c1.7-1.57 2.68-3.88 2.68-6.62z"/><path fill="#34A853" d="M9 18c2.43 0 4.47-.8 5.96-2.18l-2.92-2.26c-.8.54-1.84.86-3.04.86-2.34 0-4.32-1.58-5.03-3.7H.96v2.33A9 9 0 0 0 9 18z"/><path fill="#FBBC05" d="M3.97 10.72a5.4 5.4 0 0 1 0-3.44V4.95H.96a9 9 0 0 0 0 8.1l3.01-2.33z"/><path fill="#EA4335" d="M9 3.58c1.32 0 2.5.45 3.44 1.35l2.58-2.58A9 9 0 0 0 .96 4.95l3.01 2.33C4.68 5.16 6.66 3.58 9 3.58z"/></svg>Join with Google</button>
       <label class="consent" for="f-consent"><input id="f-consent" name="consent" type="checkbox" value="yes"><span>Email me about BuyBelow early access. Unsubscribe any time. <a href="privacy.html">Privacy</a></span></label>
       <div class="hp" aria-hidden="true"><label for="f-company">Company</label><input id="f-company" name="company" type="text" tabindex="-1" autocomplete="off"></div>
       <p class="form-note" role="status" aria-live="polite">Free to join. No card.</p>
@@ -452,6 +459,27 @@ On the live site this posts to /api/waitlist. In a preview it validates and says
 const WAITLIST_ENDPOINT = "/api/waitlist";
 const CONSENT_TEXT = "Email me about BuyBelow early access. Unsubscribe any time.";
 const PREVIEW = location.protocol !== "https:" && location.protocol !== "http:" || /claude|localhost|127\.0\.0\.1/.test(location.hostname);
+/* Join with Google: shown only when the live site has Google sign-in switched on. Needs the same consent tick. */
+(async function googleJoin() {
+  let me = null;
+  try { const r = await fetch("/api/me", { headers: { Accept: "application/json" } }); if (r.ok) me = await r.json(); } catch { /* preview, or offline */ }
+  const joined = new URLSearchParams(location.search).get("joined") === "google";
+  document.querySelectorAll("form.signup").forEach((form) => {
+    const btn = form.querySelector(".gbtn"), or = form.querySelector(".or"), note = form.querySelector(".form-note");
+    if (me && me.ways && me.ways.google) { btn.hidden = false; or.hidden = false; }
+    btn.addEventListener("click", () => {
+      const consent = form.querySelector('input[name="consent"]');
+      note.className = "form-note";
+      if (!consent.checked) { note.textContent = "Tick the box so we may email you."; note.classList.add("err"); consent.focus(); return; }
+      location.href = "/api/auth/google?join=" + encodeURIComponent(form.dataset.form) + "&consent=1";
+    });
+    if (joined && me && me.signedIn && me.waitlisted) {
+      note.className = "form-note ok"; note.textContent = `You're on the list as ${me.email}. We'll email you the day it opens.`;
+    }
+  });
+  if (joined) history.replaceState(null, "", location.pathname + location.hash);
+})();
+
 document.querySelectorAll("form.signup").forEach((form) => {
   const note = form.querySelector(".form-note");
   form.addEventListener("submit", async (e) => {

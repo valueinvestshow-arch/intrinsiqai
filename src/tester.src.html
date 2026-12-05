@@ -881,12 +881,12 @@ $("alert-custom").addEventListener("input", renderVal);
 /* When this page is served at /app it talks to the BuyBelow server: accounts, plan limits, saved watchlists.
    Anywhere else (the private preview) it keeps working on its own. */
 const APP = location.pathname.startsWith("/app");
-const account = { signedIn: false, subscribed: false, email: "", ways: { google: false, emailLink: false } };
+const account = { signedIn: false, subscribed: false, waitlisted: false, email: "", ways: { google: false, emailLink: false } };
 const locked = () => APP && !account.subscribed;
 async function loadAccount() {
   try {
     const j = await (await fetch("/api/me")).json();
-    Object.assign(account, { signedIn: !!j.signedIn, subscribed: !!j.subscribed, email: j.email || "", ways: j.ways || account.ways });
+    Object.assign(account, { signedIn: !!j.signedIn, subscribed: !!j.subscribed, waitlisted: !!j.waitlisted, email: j.email || "", ways: j.ways || account.ways });
   } catch { /* stays signed out */ }
   $("acct").hidden = false;
   $("acct-plan").hidden = !account.signedIn; $("acct-plan").textContent = account.subscribed ? "Subscribed" : "No subscription"; $("acct-plan").className = "pill " + (account.subscribed ? "go" : "wait");
@@ -894,7 +894,7 @@ async function loadAccount() {
 }
 function showPaywall() {
   document.body.classList.add("walled"); $("paywall").hidden = false;
-  $("paywall-text").textContent = account.signedIn ? `You're signed in as ${account.email}, without a subscription. Subscriptions open at launch; join the waitlist to hear the day they do.` : "Every NYSE and Nasdaq company, three-case valuations, your watchlist and buy-price emails. Subscriptions open at launch.";
+  $("paywall-text").textContent = account.signedIn && account.waitlisted ? `You're on the waitlist as ${account.email}. Your account is ready: the day BuyBelow opens, we'll email you and you can subscribe from here.` : account.signedIn ? `You're signed in as ${account.email}, without a subscription. Subscriptions open at launch; join the waitlist to hear the day they do.` : "Every NYSE and Nasdaq company, three-case valuations, your watchlist and buy-price emails. Subscriptions open at launch.";
   $("paywall-signin").hidden = account.signedIn;
 }
 $("paywall-signin").addEventListener("click", () => showSignin());
