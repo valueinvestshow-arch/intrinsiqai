@@ -81,7 +81,24 @@ Delete someone on request: D1 → Console → `DELETE FROM waitlist WHERE email 
 | open.er-api.com | converting foreign filers to US dollars | Free tier allows commercial use with a visible "Rates By Exchange Rate API" link (the prototype shows it). Raw rates may not be redistributed, so move to a paid plan before launch. |
 | Share prices | price, buy-price emails | **No source is included.** Prices need a licensed feed with the right to display them to your customers. The prototype reads an optional `data/prices.json` (`{"asOf": ..., "p": {"TICKER": [price, dayChangePct, marketValue, sector, industry]}}`); without it, prices are typed in. |
 
-Rebuild the company data (about 70 MB, not kept in this repository):
+The company data lives in `site/data/` (an index plus shards of 25 companies) and **updates itself**:
+the GitHub workflow `.github/workflows/update-data.yml` runs every US business day after the SEC closes
+(04:17 UTC, Tuesday to Saturday). It reads the SEC's latest-filings feed and daily form index, rebuilds
+only the companies that filed a 10-K, 10-Q, 20-F or 40-F, adds new NYSE/Nasdaq listings, follows ticker
+changes, refreshes exchange rates and commits the changed files; Cloudflare then redeploys. The last
+daily index read, and companies that re-registered under a new SEC number, are kept in `tools/data_state.json`.
+
+Run it by hand from GitHub (Actions, Update company data, Run workflow), optionally for a few CIK numbers, or locally:
+
+```bash
+python3 tools/update_data.py site/data
+```
+
+```bash
+python3 tools/update_data.py site/data --cik 796343
+```
+
+Rebuild everything from scratch (about 70 MB, takes around 15 minutes):
 
 ```bash
 python3 tools/fetch_all.py "<app name> <contact email>" out/data

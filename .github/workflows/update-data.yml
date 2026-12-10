@@ -1,0 +1,56 @@
+# Every US business day, after the SEC stops accepting filings (10 pm New York time), rebuild the companies
+# that filed a 10-K, 10-Q, 20-F or 40-F, pick up new listings and refresh exchange rates. The commit this
+# makes on main is what Cloudflare deploys, so new quarters are live on buybelow.io the next morning.
+name: Update company data
+
+on:
+  schedule:
+    - cron: "17 4 * * 2-6"      # 04:17 UTC, Tuesday to Saturday = late evening in New York, Monday to Friday
+  workflow_dispatch:             # Actions tab -> Update company data -> Run workflow
+    inputs:
+      ciks:
+        description: "Only rebuild these SEC CIK numbers, comma separated (leave empty for the normal update)"
+        required: false
+        default: ""
+
+permissions:
+  contents: write
+
+concurrency:
+  group: update-data
+  cancel-in-progress: false
+
+jobs:
+  update:
+    runs-on: ubuntu-latest
+    timeout-minutes: 60
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+
+      - name: Rebuild companies with new SEC filings
+        env:
+          CIKS: ${{ inputs.ciks }}
+        run: |
+          if [ -n "$CIKS" ]; then
+            [[ "$CIKS" =~ ^[0-9]+(,[0-9]+)*$ ]] || { echo "CIKs must be numbers separated by commas"; exit 1; }
+            python3 tools/update_data.py site/data --cik "$CIKS"
+          else
+            python3 tools/update_data.py site/data
+          fi
+
+      - name: Refresh exchange rates
+        run: python3 tools/fetch_fx.py site/data || echo "Could not reach the exchange-rate source; keeping yesterday's rates."
+
+      - name: Commit and push
+        run: |
+          git config user.name "BuyBelow data bot"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add site/data tools/data_state.json
+          if git diff --cached --quiet; then echo "Nothing changed."; exit 0; fi
+          git commit -q -m "Company data: SEC filings to $(date -u +%Y-%m-%d)"
+          for i in 1 2 3; do git pull -q --rebase && git push -q && exit 0; sleep 10; done
+          exit 1

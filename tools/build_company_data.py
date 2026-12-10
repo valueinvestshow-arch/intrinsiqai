@@ -277,6 +277,7 @@ def build(raw, ticker, name=None, max_quarters=None):
         periods = periods[cut:]
         for k in Q: Q[k] = Q[k][cut:]
     ends = fy_ends + [p["end"] for i, p in enumerate(periods) if p["real"] and has(i)]
+    if not ends: raise Skip("no annual or quarterly periods")
     return {
         "ticker": ticker, "name": name or raw.get("entityName", ticker).title(), "cik": raw.get("cik"),
         "source": "SEC EDGAR XBRL company facts (" + ("annual and quarterly reports" if periods else "annual reports") + ")",
