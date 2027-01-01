@@ -1285,7 +1285,7 @@ async function ensure(t) {
   if (DATA[t]) return true;
   if (APP) {
     try {
-      const r = await fetch("/api/company/" + encodeURIComponent(t));
+      const r = await fetch("/api/company/" + encodeURIComponent(t), { cache: "no-store" });
       if (r.status === 402 || r.status === 401) return "locked";
       if (!r.ok) return false;
       DATA[t] = await r.json(); return true;

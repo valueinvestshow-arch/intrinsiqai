@@ -27,5 +27,5 @@ export async function get({ request, env }, ticker) {
   if (!res.ok) return json({ error: "Company data is not available." }, 503);
   const company = (await res.json())[ticker];
   if (!company) return json({ error: "No financial data for that ticker." }, 404);
-  return json(company, 200, { "Cache-Control": "private, max-age=3600" });
+  return json(company, 200, { "Cache-Control": "no-store" });
 }
