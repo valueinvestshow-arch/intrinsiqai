@@ -58,6 +58,19 @@ SERIES = {
     "rpo": ("Remaining performance obligations", "stock", ["RevenueRemainingPerformanceObligation"]),
     "sharesOut": ("Shares outstanding", "stock", ["CommonStockSharesOutstanding", "ifrs:NumberOfSharesOutstanding"]),
 }
+# Read only to check the revenue of banks, lenders and brokers (see lender_revenue); not written to the data file.
+LENDER = {
+    "total": ["Revenues"],
+    "fees": ["RevenueFromContractWithCustomerExcludingAssessedTax", "RevenueFromContractWithCustomerIncludingAssessedTax"],
+    "net": ["RevenuesNetOfInterestExpense"],
+    "netIfrs": ["ifrs:RevenueAndOperatingIncome"],     # "total operating income" of banks reporting under IFRS
+    "nii": ["InterestIncomeExpenseNet", "ifrs:InterestRevenueExpense"],
+    "nonInt": ["NoninterestIncome"],
+    "intInc": ["InterestAndDividendIncomeOperating"],
+    "intExp": ["InterestExpense"],
+    "intExpOp": ["InterestExpenseOperating"],
+    "nonIntExp": ["NoninterestExpense"],
+}
 ANNUAL_FORMS = {"10-K", "10-KT", "20-F", "40-F", "10-K405"}
 CALENDAR_KEYS = ["revenue", "netInc", "cfo", "opInc", "nii", "pretax"]
 
@@ -70,6 +83,45 @@ def d(s): return date.fromisoformat(s)
 def span(k): return (d(k[1]) - d(k[0])).days
 def is_fy(k): return 350 <= span(k) <= 380
 def is_q(k): return 80 <= span(k) <= 100
+
+
+def lender_revenue(rev, x):
+    """Revenue of a bank, lender or broker as total revenue net of interest expense, for every period on file.
+
+    Their filings often tag only fee income as contract revenue (American Express: $41bn of $72bn), or tag
+    revenue before interest expense. `rev` is {(start, end): value} picked from the revenue tags and `x` holds
+    the same for each LENDER series. A figure is replaced only when it is clearly partial, or when it exceeds
+    the net figure by exactly the interest expense; "net" lines that also deduct other costs (StoneX, Oportun)
+    are left alone. Works on the filed periods, so quarters derived from year-to-date figures stay consistent.
+    """
+    # A total far below both the fees and the net interest income it contains is a scaling slip (FinVolution).
+    rev = {k: x["fees"][k] if 0 < v * 100 < x["fees"].get(k, 0) and v < x["nii"].get(k, 0) else v for k, v in rev.items()}
+    net = {**{k: v for k, v in x["netIfrs"].items() if v >= x["nii"].get(k, float("inf"))}, **x["net"]}
+    out, partial, gross, unsure = dict(rev), 0, 0, []
+    def interest(k):
+        got = [x["intExp"].get(k), x["intExpOp"].get(k)]
+        if k in x["intInc"] and k in x["nii"]: got.append(x["intInc"][k] - x["nii"][k])
+        return [v for v in got if v is not None and v > 0]
+    for k in set(rev) | set(net) | (set(x["nii"]) & set(x["nonInt"])):
+        cur, nii, non = rev.get(k), x["nii"].get(k), x["nonInt"].get(k)
+        parts = None if nii is None or non is None else nii + non
+        found = [v for v in (net.get(k), parts) if v is not None]
+        if not found and None not in (cur, nii, x["nonIntExp"].get(k)) and 0 <= cur < nii:
+            found = [nii + cur]     # a bank with no total for its other income: fees plus net interest income
+        if not found: unsure.append(k); continue
+        want = max(found)
+        if cur is None: out[k] = want
+        elif want > 0 and cur < 0.9 * want or want <= 0 and want == parts and cur != x["total"].get(k) and k in x["nonIntExp"]: out[k] = want; partial += 1
+        elif want > 0 and cur > 1.005 * want and any(abs(cur - v - want) <= 0.02 * want for v in interest(k)): out[k] = want; gross += 1
+        elif parts and parts > 0 and cur > 10 * want and k in x["nonIntExp"]: out[k] = want     # a slip the other way
+    # Periods without a net figure must not mix two definitions: that would show up as false growth.
+    drop = [k for k in unsure if partial and rev[k] != x["total"].get(k) or gross and rev[k] == x["total"].get(k) and not interest(k)]
+    if len(drop) > partial + gross: return rev     # mostly ordinary revenue: not a lender
+    for k in unsure:
+        total = rev[k] == x["total"].get(k)
+        if k in drop: del out[k]
+        elif gross and total: out[k] = rev[k] - interest(k)[0]
+    return out
 
 
 def build(raw, ticker, name=None, max_quarters=None):
@@ -156,6 +208,10 @@ def build(raw, ticker, name=None, max_quarters=None):
         for e in sorted({k[1] for k in spans if is_q(k)}):
             periods.append({"fy": None, "q": None, "end": e, "ystart": None, "label": d(e).strftime("%b %y"), "real": True})
     if not fy_ends and not periods: raise Skip("no annual or quarterly periods")
+
+    # Banks, lenders and brokers: total revenue net of interest expense, not fees alone.
+    lend = {k: facts(t)[0] for k, t in LENDER.items()}
+    if lend["net"] or lend["nii"]: loaded["revenue"] = (lender_revenue(loaded["revenue"][0], lend), loaded["revenue"][1])
 
     # Cover-page share counts, used when the statements carry no share count.
     cover = {}
